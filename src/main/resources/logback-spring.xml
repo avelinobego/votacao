@@ -1,0 +1,36 @@
+<configuration>
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+      <!-- Standard fields -->
+      <includeCallerData>false</includeCallerData>
+      <includeContext>true</includeContext>
+
+      <!-- Rename default fields to match Grafana conventions -->
+      <fieldNames>
+        <timestamp>timestamp</timestamp>
+        <message>message</message>
+        <logger>logger</logger>
+        <thread>thread</thread>
+        <level>level</level>
+        <levelValue>[ignore]</levelValue>
+      </fieldNames>
+
+      <!-- Static labels — useful for filtering in Loki -->
+      <customFields>{"app":"my-service","env":"prod"}</customFields>
+
+      <!-- Include MDC fields automatically -->
+      <includeMdc>true</includeMdc>
+    </encoder>
+  </appender>
+
+  <appender name="ASYNC_CONSOLE" class="ch.qos.logback.classic.AsyncAppender">
+    <queueSize>2048</queueSize>
+    <discardingThreshold>0</discardingThreshold>
+    <neverBlock>true</neverBlock>
+    <appender-ref ref="CONSOLE"/>
+  </appender>
+
+  <root level="INFO">
+    <appender-ref ref="ASYNC_CONSOLE"/>
+  </root>
+</configuration>
